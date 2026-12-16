@@ -119,6 +119,11 @@ export type NoEditReason =
 
 /** One completed request, kept so configurations can be compared in a demo. */
 export interface Run {
+  /**
+   * Stable for as long as the run is listed. Runs are prepended, so a position
+   * names a different run after every run.
+   */
+  id: string
   model: string
   fastMode: boolean
   effort: EffortChoice['id']
@@ -131,6 +136,12 @@ export interface Run {
    */
   noEdit: NoEditReason | null
   prompt: string
+  /**
+   * The turn the run ended on. A refused run borrows the timing of its last
+   * refused call, which names that call's turn rather than the one the run gave
+   * up on.
+   */
+  lastTurn: { turn: number; startedMs: number }
 }
 
 /**
@@ -293,6 +304,7 @@ export function useLiveDocument() {
 
   const itemSequence = useRef(0)
   const nextItemId = useCallback(() => `item-${itemSequence.current++}`, [])
+  const runSequence = useRef(0)
 
   /**
    * Changes one card. `seed` creates it when the call never reached `onBuffer`:
@@ -883,8 +895,11 @@ export function useLiveDocument() {
             // from one that only ever reached a target.
             const attempted = firstTiming ?? lastRefused
 
+            // Taken outside the updater, which React may call twice.
+            const id = `run-${runSequence.current++}`
             setRuns((prior) => [
               {
+                id,
                 model: event.model,
                 fastMode: event.fastMode,
                 effort: event.effort,
@@ -905,6 +920,7 @@ export function useLiveDocument() {
                 // those says an edit never landed.
                 noEdit: firstEditMs === null ? (lastRefusal ?? 'never-called') : null,
                 prompt,
+                lastTurn: event.lastTurn,
               },
               ...prior,
             ])

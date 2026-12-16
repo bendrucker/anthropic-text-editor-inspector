@@ -399,6 +399,16 @@ function RunRow({
     ? Math.round(((timing.totalMs - timing.settledMs) / timing.totalMs) * 100)
     : null
 
+  // A landed run names the turn of the edit it committed. A refused run's timing
+  // is its last refused call, on a turn before the one it gave up on, so the run
+  // reads its own last turn instead. Every turn before that one called the tool
+  // and was refused, which is what makes them its earlier attempts.
+  const turnLine = !timing
+    ? null
+    : landed
+      ? { turn: timing.turn ?? 1, retriesMs: spansOf(timing, landed).retries }
+      : { turn: run.lastTurn.turn, retriesMs: run.lastTurn.startedMs }
+
   // A run refused before its `old_str` closed never reached a target, so it has
   // no timing to borrow and draws no bar. The reason is then the only thing the
   // row has to say, which is why it is rendered outside the timing block too.
@@ -407,11 +417,18 @@ function RunRow({
       <p className="text-[10px] text-slate-500">{REASONS[run.noEdit]}</p>
     ) : null
 
+  // What the button expands. A run with timing always draws its bar there, and
+  // one without draws only the reason, so the region exists only when one of
+  // those does.
+  const regionId = `${run.id}-details`
+  const hasRegion = Boolean(timing) || reason !== null
+
   return (
     <li className="text-xs">
       <button
         onClick={onOpen}
         aria-expanded={expanded}
+        aria-controls={hasRegion ? regionId : undefined}
         // Offset rather than inset: the list scrolls, but its padding leaves the
         // ring room on both sides, so it survives the clip a full-bleed row
         // cannot.
@@ -433,7 +450,7 @@ function RunRow({
       </button>
 
       {timing && (
-        <div className="mt-1 space-y-1">
+        <div id={regionId} className="mt-1 space-y-1">
           {expanded && (
             <>
               <p className="text-[11px] text-slate-600">{headline(timing, landed)}</p>
@@ -449,11 +466,10 @@ function RunRow({
                   reads as a fourth. `mt-2` measures 13px, past the headline's
                   11px, and 15px on a landed run where this line follows the
                   headline directly. */}
-              {(timing.turn ?? 1) > 1 && (
+              {turnLine && turnLine.turn > 1 && (
                 <p className="mt-2 text-[10px] text-slate-500">
-                  {landed ? 'Reached the edit on turn' : 'Gave up on turn'} {timing.turn}, after{' '}
-                  {secs(spansOf(timing, landed).retries)} of{' '}
-                  {countOf((timing.turn ?? 1) - 1, 'earlier attempt')}.
+                  {landed ? 'Reached the edit on turn' : 'Gave up on turn'} {turnLine.turn}, after{' '}
+                  {secs(turnLine.retriesMs)} of {countOf(turnLine.turn - 1, 'earlier attempt')}.
                 </p>
               )}
             </>
@@ -480,7 +496,11 @@ function RunRow({
         </div>
       )}
 
-      {!timing && reason && <div className="mt-1">{reason}</div>}
+      {!timing && reason && (
+        <div id={regionId} className="mt-1">
+          {reason}
+        </div>
+      )}
     </li>
   )
 }
@@ -518,14 +538,23 @@ function barScaleMs(runs: Run[]): number {
  * closing the newest row would fall back to the default and reopen it in the
  * same click.
  *
- * A run itself is the third case. `Run` carries no id, so the object is the
- * identity, which holds for exactly as long as the run is listed.
+ * A run itself is the third case.
+ *
+ * Every choice lasts until the next run. A reader who starts one is there to see
+ * it, so a new run returns the list to its default, which opens the newest row.
+ * That also lets go of a run the new one pushes out of the window.
  */
 type Opened = Run | 'closed' | null
 
 /** Recent runs, so a demo can compare configurations rather than assert a number. */
 export function RunHistory({ runs }: { runs: Run[] }) {
   const [opened, setOpened] = useState<Opened>(null)
+  const newest = runs[0]?.id ?? null
+  const [seen, setSeen] = useState(newest)
+  if (newest !== seen) {
+    setSeen(newest)
+    setOpened(null)
+  }
 
   if (runs.length === 0) {
     return (
@@ -539,12 +568,6 @@ export function RunHistory({ runs }: { runs: Run[] }) {
 
   const shown = runs.slice(0, VISIBLE_RUNS)
   const scaleMs = barScaleMs(shown)
-  // Runs are prepended, so the sixth run after a reader opened a row pushes that
-  // run off the end of this window. The object survives in state and can no
-  // longer match anything drawn, which collapses all five rows rather than the
-  // one that left, and takes the default row with it. Letting go of a run that
-  // is no longer listed is what returns the list to its default.
-  const selected = opened === null || opened === 'closed' || shown.includes(opened) ? opened : null
 
   return (
     <div className="min-h-0 overflow-y-auto px-4 py-3">
@@ -579,10 +602,10 @@ export function RunHistory({ runs }: { runs: Run[] }) {
       </p>
       <ul className="space-y-2">
         {shown.map((run, index) => {
-          const expanded = selected === null ? index === 0 : selected === run
+          const expanded = opened === null ? index === 0 : opened === run
           return (
             <RunRow
-              key={index}
+              key={run.id}
               run={run}
               scaleMs={scaleMs}
               expanded={expanded}
