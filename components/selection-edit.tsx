@@ -91,7 +91,7 @@ export function SelectionEdit({ editor, onAsk }: SelectionEditProps) {
       <button
         onClick={submit}
         disabled={!prompt.trim()}
-        className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 disabled:opacity-30"
+        className="focus-ring rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 disabled:opacity-30"
       >
         Edit
       </button>

@@ -180,7 +180,7 @@ export function RunInspector({
               <button
                 onClick={() => onReplay(replaying ? undefined : 0.25)}
                 disabled={replaying}
-                className="rounded-md border border-control bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:border-control-strong disabled:opacity-40"
+                className="focus-ring rounded-md border border-control bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:border-control-strong disabled:opacity-40"
               >
                 {replaying ? 'Replaying…' : 'Replay at 0.25x'}
               </button>
@@ -190,7 +190,7 @@ export function RunInspector({
             onClick={() => setOpen((prior) => !prior)}
             aria-expanded={open}
             aria-controls={open ? 'run-inspector-panels' : undefined}
-            className="text-xs text-slate-500"
+            className="focus-ring rounded-xs text-xs text-slate-500"
           >
             {open ? 'Hide' : 'Show'}
           </button>
@@ -316,7 +316,7 @@ function PanelTab({ value, children }: { value: Panel; children: ReactNode }) {
   return (
     <Tabs.Trigger
       value={value}
-      className="rounded px-2 py-0.5 text-[11px] font-medium text-slate-500 transition hover:text-slate-700 data-[state=active]:bg-slate-200 data-[state=active]:text-slate-700"
+      className="focus-ring-inset rounded px-2 py-0.5 text-[11px] font-medium text-slate-500 transition hover:text-slate-700 data-[state=active]:bg-slate-200 data-[state=active]:text-slate-700"
     >
       {children}
     </Tabs.Trigger>

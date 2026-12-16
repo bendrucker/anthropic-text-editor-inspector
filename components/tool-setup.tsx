@@ -243,7 +243,7 @@ export function ToolSetup(props: ToolSetupProps) {
                 onClick={() => setters[entry.key](!on)}
                 aria-pressed={inert ? undefined : on}
                 disabled={props.disabled || inert}
-                className={`rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition disabled:cursor-not-allowed ${
+                className={`focus-ring rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap transition disabled:cursor-not-allowed ${
                   inert
                     ? // Keeps the faint edge the live switch just gave up. 1.4.11
                       // excepts an inactive component, and a switch the built-in

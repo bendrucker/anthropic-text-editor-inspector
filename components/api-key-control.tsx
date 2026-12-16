@@ -46,7 +46,7 @@ function KeyPopover({ apiKey, onApiKey }: ApiKeyControlProps) {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
-        className={`whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+        className={`focus-ring whitespace-nowrap rounded-md border px-2.5 py-1 text-xs font-medium transition ${
           apiKey
             ? 'border-control text-slate-500 hover:bg-slate-50'
             : 'border-control-warn bg-amber-50 text-amber-800 hover:bg-amber-100'
@@ -70,7 +70,7 @@ function KeyPopover({ apiKey, onApiKey }: ApiKeyControlProps) {
                   onApiKey(null)
                   setOpen(false)
                 }}
-                className="w-full rounded-md border border-control px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+                className="focus-ring w-full rounded-md border border-control px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
               >
                 Remove key
               </button>
@@ -94,7 +94,7 @@ function KeyPopover({ apiKey, onApiKey }: ApiKeyControlProps) {
               <button
                 onClick={save}
                 disabled={!draft.trim()}
-                className="w-full rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 disabled:opacity-30"
+                className="focus-ring w-full rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-slate-700 disabled:opacity-30"
               >
                 Save
               </button>

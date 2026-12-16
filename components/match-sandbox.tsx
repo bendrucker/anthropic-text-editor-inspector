@@ -54,7 +54,7 @@ export function MatchSandbox({ canonical, probes, onShowMatches }: MatchSandboxP
                 setOldStr(probe.oldStr)
                 setProbed((prior) => prior + 1)
               }}
-              className="rounded border border-control bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-600 transition hover:border-control-strong"
+              className="focus-ring-inset rounded border border-control bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-600 transition hover:border-control-strong"
             >
               {probe.label}
             </button>
@@ -75,6 +75,7 @@ export function MatchSandbox({ canonical, probes, onShowMatches }: MatchSandboxP
           type="checkbox"
           checked={replaceAll}
           onChange={(event) => setReplaceAll(event.target.checked)}
+          className="focus-ring-inset"
         />
         <span className="font-mono">replace_all</span>
       </label>
@@ -100,7 +101,7 @@ export function MatchSandbox({ canonical, probes, onShowMatches }: MatchSandboxP
           {outcome.matches.length > 0 && (
             <button
               onClick={() => onShowMatches(outcome.matches)}
-              className="mt-1.5 underline underline-offset-2 hover:no-underline"
+              className="focus-ring-inset mt-1.5 underline underline-offset-2 hover:no-underline"
             >
               Show {outcome.matches.length === 1 ? 'it' : `all ${outcome.matches.length}`} in the document
             </button>
