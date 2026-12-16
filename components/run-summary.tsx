@@ -399,6 +399,16 @@ function RunRow({
     ? Math.round(((timing.totalMs - timing.settledMs) / timing.totalMs) * 100)
     : null
 
+  // A landed run names the turn of the edit it committed. A refused run's timing
+  // is its last refused call, on a turn before the one it gave up on, so the run
+  // reads its own last turn instead. Every turn before that one called the tool
+  // and was refused, which is what makes them its earlier attempts.
+  const turnLine = !timing
+    ? null
+    : landed
+      ? { turn: timing.turn ?? 1, retriesMs: spansOf(timing, landed).retries }
+      : { turn: run.lastTurn.turn, retriesMs: run.lastTurn.startedMs }
+
   // A run refused before its `old_str` closed never reached a target, so it has
   // no timing to borrow and draws no bar. The reason is then the only thing the
   // row has to say, which is why it is rendered outside the timing block too.
@@ -449,11 +459,10 @@ function RunRow({
                   reads as a fourth. `mt-2` measures 13px, past the headline's
                   11px, and 15px on a landed run where this line follows the
                   headline directly. */}
-              {(timing.turn ?? 1) > 1 && (
+              {turnLine && turnLine.turn > 1 && (
                 <p className="mt-2 text-[10px] text-slate-500">
-                  {landed ? 'Reached the edit on turn' : 'Gave up on turn'} {timing.turn}, after{' '}
-                  {secs(spansOf(timing, landed).retries)} of{' '}
-                  {countOf((timing.turn ?? 1) - 1, 'earlier attempt')}.
+                  {landed ? 'Reached the edit on turn' : 'Gave up on turn'} {turnLine.turn}, after{' '}
+                  {secs(turnLine.retriesMs)} of {countOf(turnLine.turn - 1, 'earlier attempt')}.
                 </p>
               )}
             </>

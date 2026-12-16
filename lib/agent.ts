@@ -224,6 +224,14 @@ export interface AgentHandlers {
     document: string
     /** Wall clock from the first request leaving the browser to the last turn ending. */
     elapsedMs: number
+    /**
+     * The turn the run ended on, and when it was requested.
+     *
+     * An edit's timing names the turn of the call it describes. A run that ends
+     * without landing anything ends on a turn after its last refused call, so
+     * only this says when the run stopped trying.
+     */
+    lastTurn: { turn: number; startedMs: number }
     model: string
     fastMode: boolean
     effort: EffortChoice['id']
@@ -632,6 +640,7 @@ export async function runEdit(options: RunOptions): Promise<void> {
       handlers.onDone({
         document: workingDocument,
         elapsedMs: since(),
+        lastTurn: { turn: turnNumber, startedMs: turnStartedAt },
         model: model.id,
         fastMode,
         effort: model.supportsEffort ? effort : 'auto',
