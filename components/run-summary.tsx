@@ -193,12 +193,18 @@ function RunBar({ run, timing, scaleMs }: { run: Run; timing: EditTiming; scaleM
   const spans = spansOf(timing, landedIn(run))
   const drawn = drawnSpans(spans)
   const endMs = timing.totalMs ?? timing.targetMs
-  const overFill = (timing.settledMs ?? 0) > endMs
+  // The fills run back to back from zero, so the last one stops at the target
+  // plus whatever rendered after it.
+  const fillsEndMs = timing.targetMs + spans.render
+  // The document outlived the run, so the run ended somewhere inside the render
+  // fill rather than out on the track.
+  const endsInRender = spans.render > 0 && endMs < fillsEndMs
+  const share = (ms: number) => `${(ms / scaleMs) * 100}%`
 
   return (
-    // `rounded-sm`, not a pill: a radius of half the height masks that much off
-    // each end, which is wider than a small segment is drawn.
-    <div aria-hidden className="relative h-2.5 overflow-hidden rounded-sm bg-slate-100">
+    // `rounded-xs`, not `rounded-sm`: a 4px radius masks most of a segment
+    // held at the 3px floor below when it sits at either end.
+    <div aria-hidden className="h-2.5 overflow-hidden rounded-xs bg-slate-100">
       <div className="flex h-full">
         {drawn.map((key, index) => (
           <Tooltip key={key} content={explain(key, run, timing)} side="top">
@@ -219,20 +225,34 @@ function RunBar({ run, timing, scaleMs }: { run: Run; timing: EditTiming; scaleM
                 produced. A segment held at the 3px floor above is wider than
                 its share, and every boundary after it has moved. */}
             <div
-              className={`${TONES[key]} shrink-0 ${index < drawn.length - 1 ? 'border-r border-white' : ''}`}
-              style={{ width: `${(spans[key] / scaleMs) * 100}%`, minWidth: '3px' }}
-            />
+              className={`${TONES[key]} relative shrink-0 ${index < drawn.length - 1 ? 'border-r border-white' : ''}`}
+              style={{ width: share(spans[key]), minWidth: '3px' }}
+            >
+              {key === 'render' && endsInRender && (
+                // Placed within the render fill as drawn, so a fill held at the
+                // floor carries the mark with it.
+                <div
+                  className="absolute inset-y-0 w-px bg-white"
+                  style={{ left: `calc(${((endMs - timing.targetMs) / spans.render) * 100}% - 1px)` }}
+                />
+              )}
+            </div>
           </Tooltip>
         ))}
+        {/* The tail and its end mark are in the same flex row as the fills, for
+            the reason the rules between fills are borders: every floored fill
+            moves the boundaries after it, and a mark placed by ratio would be
+            left behind inside them. The tail is bare track and the only child
+            here that shrinks, so the floors' excess comes out of it. That
+            shortens a tail by a few pixels at most, where the alternative drew
+            fills past the run's own end. */}
+        {!endsInRender && (
+          <>
+            <div style={{ width: `calc(${share(Math.max(endMs - fillsEndMs, 0))} - 1px)` }} />
+            <div className="w-px shrink-0 bg-slate-500" />
+          </>
+        )}
       </div>
-      {/* The mark lands on bare track when the run outlived the document and
-          inside the render fill when the document outlived the run. Those two
-          backdrops need opposite ink for the mark to be visible against either,
-          and the timings already say which case this is. */}
-      <div
-        className={`absolute inset-y-0 w-px ${overFill ? 'bg-white' : 'bg-slate-500'}`}
-        style={{ left: `calc(${Math.min((endMs / scaleMs) * 100, 100)}% - 1px)` }}
-      />
     </div>
   )
 }
@@ -266,7 +286,7 @@ function RenderBar({ timing }: { timing: EditTiming }) {
       {/* Without a text paint there are no spans to draw, only a sliver and an
           empty track, which reads as a broken bar rather than a short one. */}
       {waiting !== null && landing !== null && (
-        <div aria-hidden className="flex h-2.5 overflow-hidden rounded-sm bg-slate-100">
+        <div aria-hidden className="flex h-2.5 overflow-hidden rounded-xs bg-slate-100">
           {/* Same rule as the run bar, on the one adjacency this bar can
               produce. `waiting` is bare track, so it separates these two on its
               own, and the rule is only needed for the run that went straight
@@ -275,7 +295,11 @@ function RenderBar({ timing }: { timing: EditTiming }) {
             className={`shrink-0 bg-slate-500 ${waiting === 0 && landing > 0 ? 'border-r border-white' : ''}`}
             style={{ width: `${(gap / window) * 100}%`, minWidth: '3px' }}
           />
-          <div style={{ width: `${(waiting / window) * 100}%` }} />
+          {/* The only child that shrinks, deliberately: it is bare track, so
+              the excess of the two floors comes out of it, as it comes out of
+              the tail on the run bar. The fills keep the boundaries the floors
+              gave them. */}
+          <div className="min-w-0" style={{ width: `${(waiting / window) * 100}%` }} />
           {landing > 0 && (
             <div
               className="shrink-0 bg-emerald-700"
@@ -510,6 +534,9 @@ function RunRow({
  * few runs and no more. The Runs tab counts every run kept, which is the larger
  * number once a demo passes this many, so the heading below names how many of
  * them reached the list rather than leaving the tab's count over a shorter one.
+ *
+ * The listed runs are also what `barScaleMs` scales to, so raising this rescales
+ * every bar whenever the run it adds is the slowest.
  */
 const VISIBLE_RUNS = 5
 
