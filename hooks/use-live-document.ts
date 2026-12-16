@@ -136,6 +136,12 @@ export interface Run {
    */
   noEdit: NoEditReason | null
   prompt: string
+  /**
+   * The turn the run ended on. A refused run borrows the timing of its last
+   * refused call, which names that call's turn rather than the one the run gave
+   * up on.
+   */
+  lastTurn: { turn: number; startedMs: number }
 }
 
 /**
@@ -914,6 +920,7 @@ export function useLiveDocument() {
                 // those says an edit never landed.
                 noEdit: firstEditMs === null ? (lastRefusal ?? 'never-called') : null,
                 prompt,
+                lastTurn: event.lastTurn,
               },
               ...prior,
             ])
