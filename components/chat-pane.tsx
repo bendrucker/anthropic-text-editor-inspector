@@ -98,7 +98,7 @@ export function ChatPane({
                   key={suggestion}
                   onClick={() => onSend(suggestion)}
                   disabled={!hasKey}
-                  className="block w-full rounded-lg border border-control bg-white px-3 py-2 text-left text-sm text-slate-600 transition hover:border-control-strong hover:text-slate-900 disabled:opacity-40 disabled:hover:border-control"
+                  className="focus-ring-inset block w-full rounded-lg border border-control bg-white px-3 py-2 text-left text-sm text-slate-600 transition hover:border-control-strong hover:text-slate-900 disabled:opacity-40 disabled:hover:border-control"
                 >
                   {suggestion}
                 </button>
@@ -127,7 +127,7 @@ export function ChatPane({
                     key={trap.needle}
                     onClick={() => onSend(trap.prompt)}
                     disabled={!hasKey}
-                    className="block w-full rounded-lg border border-control-warn bg-amber-50/60 px-3 py-2 text-left text-sm text-slate-700 transition hover:border-control-warn-strong disabled:opacity-40 disabled:hover:border-control-warn"
+                    className="focus-ring-inset block w-full rounded-lg border border-control-warn bg-amber-50/60 px-3 py-2 text-left text-sm text-slate-700 transition hover:border-control-warn-strong disabled:opacity-40 disabled:hover:border-control-warn"
                   >
                     {trap.prompt}
                     <span className="mt-0.5 block text-[11px] text-amber-700">{trap.why}</span>
@@ -192,7 +192,7 @@ export function ChatPane({
           {running ? (
             <button
               onClick={onStop}
-              className="rounded-lg border border-control px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+              className="focus-ring rounded-lg border border-control px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
             >
               Stop
             </button>
@@ -200,7 +200,7 @@ export function ChatPane({
             <button
               onClick={submit}
               disabled={!draft.trim() || !hasKey}
-              className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:opacity-30"
+              className="focus-ring rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:opacity-30"
             >
               Send
             </button>

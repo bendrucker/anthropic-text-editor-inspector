@@ -115,7 +115,7 @@ export function RunControls({
           onClick={() => onFastMode(!fastMode)}
           aria-pressed={fastMode}
           disabled={disabled || !fastAvailable}
-          className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+          className={`focus-ring rounded-lg border px-2.5 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
             fastMode
               ? 'border-control-warn bg-amber-50 text-amber-800'
               : 'border-control bg-white text-slate-500 hover:border-control-strong'
