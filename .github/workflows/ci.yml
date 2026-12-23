@@ -41,9 +41,40 @@ jobs:
       - name: Build single file
         run: bun run build:single
 
+  # macOS runners are scarce, and most changes never touch the desktop crate.
+  # `check` already builds the frontend it embeds.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      desktop: ${{ steps.decide.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether the desktop check runs
+        id: decide
+        env:
+          # A pull request checks out its merge commit, whose first parent is main.
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: |
+          changed="$(git diff --name-only --no-renames "$BASE" HEAD)"
+          echo "$changed"
+          desktop=false
+          if grep -qE '^src-tauri/|^\.github/(actions/desktop-toolchain/|workflows/ci\.yml$)' <<< "$changed"; then
+            desktop=true
+          fi
+          echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
+
   # The desktop build is what organizations that refuse browser requests use, so
   # it cannot be allowed to break unnoticed between releases.
+  #
+  # The ruleset on main requires this check. A job skipped by its `if` counts as
+  # passing, where one missing from the run would block the merge.
   desktop:
+    needs: changes
+    # Anything but a clear no runs it, including a changes job that failed.
+    if: ${{ !cancelled() && needs.changes.outputs.desktop != 'false' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
